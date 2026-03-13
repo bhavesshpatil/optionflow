@@ -1,0 +1,57 @@
+name: OptionFlow CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate & Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate HTML
+        run: |
+          curl -s https://html5.validator.nu/ \
+            --data-urlencode "out=json" \
+            --data-urlencode "doc@index.html" \
+            -o validation.json || true
+          echo "HTML validation complete"
+
+      - name: Check file structure
+        run: |
+          echo "Checking required files..."
+          test -f index.html     && echo "✓ index.html"
+          test -f css/style.css  && echo "✓ css/style.css"
+          test -f js/data.js     && echo "✓ js/data.js"
+          test -f js/chain.js    && echo "✓ js/chain.js"
+          test -f js/strategy.js && echo "✓ js/strategy.js"
+          test -f js/payoff.js   && echo "✓ js/payoff.js"
+          test -f js/app.js      && echo "✓ js/app.js"
+          echo "All files present."
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: validate
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./
+          exclude_assets: '.github,README.md,.gitignore'

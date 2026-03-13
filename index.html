@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OptionFlow — NIFTY & BANKNIFTY Options Platform</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- TICKER BAR -->
+<div class="ticker-bar">
+  <div class="ticker-logo">◈ OPTIONFLOW</div>
+  <div class="tickers">
+    <div class="tick-item">
+      <span class="tick-sym">NIFTY 50</span>
+      <span class="tick-price" id="nifty-price">22,450.00</span>
+      <span class="tick-chg" id="nifty-chg">▲ 0.00 (0.00%)</span>
+    </div>
+    <div class="tick-sep"></div>
+    <div class="tick-item">
+      <span class="tick-sym">BANKNIFTY</span>
+      <span class="tick-price" id="bn-price">48,210.00</span>
+      <span class="tick-chg" id="bn-chg">▲ 0.00 (0.00%)</span>
+    </div>
+    <div class="tick-sep"></div>
+    <div class="tick-item">
+      <span class="tick-sym">INDIA VIX</span>
+      <span class="tick-price" id="vix-price">14.32</span>
+      <span class="tick-chg down" id="vix-chg">▼ 0.12</span>
+    </div>
+    <div class="tick-sep"></div>
+    <div class="market-status">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">LIVE</span>
+    </div>
+  </div>
+  <div class="ticker-time" id="marketClock">--:--:--</div>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">◈ Option<em>Flow</em></div>
+
+    <div class="symbol-switcher">
+      <button class="sym-btn active" onclick="switchSymbol('NIFTY',this)">NIFTY</button>
+      <button class="sym-btn" onclick="switchSymbol('BANKNIFTY',this)">BANKNIFTY</button>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('chain',this)">Options Chain</button>
+      <button class="nav-tab" onclick="switchTab('strategy',this)">Strategy Builder</button>
+      <button class="nav-tab" onclick="switchTab('payoff',this)">P&L Payoff</button>
+    </nav>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- OPTIONS CHAIN -->
+  <section class="tab-panel active" id="tab-chain">
+    <div class="panel-header">
+      <div>
+        <h1 class="panel-title" id="chainTitle">NIFTY Options Chain</h1>
+        <p class="panel-sub">NSE · Equity Derivatives · <span id="chainLot">Lot: 50</span> · Expiry: <span id="chainExpiry">—</span></p>
+      </div>
+      <div class="panel-controls">
+        <div class="spot-badge">SPOT <span id="spotDisplay">₹22,450</span></div>
+        <div class="expiry-group" id="expiryGroup"></div>
+      </div>
+    </div>
+
+    <div class="chain-wrap">
+      <table class="chain-table">
+        <thead>
+          <tr>
+            <th class="c-head" colspan="5">— CALLS —</th>
+            <th class="strike-head">STRIKE</th>
+            <th class="p-head" colspan="5">— PUTS —</th>
+          </tr>
+          <tr>
+            <th class="c-sub">OI</th>
+            <th class="c-sub">VOL</th>
+            <th class="c-sub">IV%</th>
+            <th class="c-sub">Δ</th>
+            <th class="c-sub">LTP</th>
+            <th class="strike-sub">+ / +</th>
+            <th class="p-sub">LTP</th>
+            <th class="p-sub">Δ</th>
+            <th class="p-sub">IV%</th>
+            <th class="p-sub">VOL</th>
+            <th class="p-sub">OI</th>
+          </tr>
+        </thead>
+        <tbody id="chainBody"></tbody>
+      </table>
+    </div>
+
+    <div class="chain-footer" id="chainFooter" style="display:none">
+      <span id="selectedCount">0 legs selected</span>
+      <span class="footer-hint">→ Switch to <strong>Strategy Builder</strong></span>
+      <button class="btn-sm" onclick="clearLegs()">✕ Clear</button>
+    </div>
+  </section>
+
+  <!-- STRATEGY BUILDER -->
+  <section class="tab-panel" id="tab-strategy">
+    <div class="strategy-layout">
+      <div class="strategy-left">
+        <div class="card">
+          <div class="card-head">Strategy Presets</div>
+          <div class="card-body">
+            <div class="presets" id="presetBtns"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            Position Legs
+            <span class="card-sub" id="legSymLabel">NIFTY · LOT 50</span>
+          </div>
+          <div class="card-body">
+            <div class="empty-state" id="legsEmpty">
+              <div class="empty-icon">◈</div>
+              <div class="empty-title">No legs added yet</div>
+              <div class="empty-sub">Choose a preset or add legs from the Options Chain</div>
+            </div>
+            <table class="legs-table" id="legsTable" style="display:none">
+              <thead><tr><th>B/S</th><th>TYPE</th><th>STRIKE</th><th>PREMIUM</th><th>QTY</th><th></th></tr></thead>
+              <tbody id="legsBody"></tbody>
+            </table>
+            <button class="add-leg-btn" onclick="addBlankLeg()">＋ Add Leg</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="strategy-right">
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-lbl">Net Premium</div>
+            <div class="metric-val" id="m-net">₹0</div>
+            <div class="metric-sub" id="m-net-sub">—</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-lbl">Max Profit</div>
+            <div class="metric-val green" id="m-profit">—</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-lbl">Max Loss</div>
+            <div class="metric-val red" id="m-loss">—</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-lbl">Breakeven(s)</div>
+            <div class="metric-val gold" id="m-be" style="font-size:15px">—</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">Net Greeks</div>
+          <div class="card-body">
+            <div class="greeks-grid">
+              <div class="greek-box"><div class="greek-lbl">Delta Δ</div><div class="greek-val" id="g-delta">0.00</div></div>
+              <div class="greek-box"><div class="greek-lbl">Gamma Γ</div><div class="greek-val" id="g-gamma">0.000</div></div>
+              <div class="greek-box"><div class="greek-lbl">Theta Θ</div><div class="greek-val" id="g-theta">0.00</div></div>
+              <div class="greek-box"><div class="greek-lbl">Vega ν</div><div class="greek-val" id="g-vega">0.00</div></div>
+            </div>
+          </div>
+        </div>
+
+        <button class="analyze-btn" onclick="switchTab('payoff', document.querySelectorAll('.nav-tab')[2])">
+          Analyze Payoff Chart →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- P&L PAYOFF -->
+  <section class="tab-panel" id="tab-payoff">
+    <div class="payoff-layout">
+      <div class="payoff-metrics" id="payoffMetrics"></div>
+      <div class="card">
+        <div class="card-head">
+          P&amp;L Payoff at Expiry
+          <span class="card-sub" id="payoffSymLabel"></span>
+        </div>
+        <div class="card-body">
+          <div id="payoffEmpty" class="empty-state">
+            <div class="empty-icon">📈</div>
+            <div class="empty-title">No strategy selected</div>
+            <div class="empty-sub">Build a strategy in the Strategy Builder tab first</div>
+          </div>
+          <div id="payoffChartWrap" style="display:none">
+            <svg id="payoffSvg" viewBox="0 0 860 300" style="width:100%;overflow:visible"></svg>
+          </div>
+          <div class="legs-legend" id="legsLegend"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/chain.js"></script>
+<script src="js/strategy.js"></script>
+<script src="js/payoff.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
